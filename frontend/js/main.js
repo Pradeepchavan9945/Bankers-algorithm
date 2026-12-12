@@ -81,27 +81,129 @@ function resizeMatrices(newP, newR) {
   renderAll();
 }
 
-function loadSampleData() {
-  AppState.numProcesses = 5;
-  AppState.numResources = 3;
-  AppState.allocation = [
-    [0, 1, 0],
-    [2, 0, 0],
-    [3, 0, 2],
-    [2, 1, 1],
-    [0, 0, 2]
-  ];
-  AppState.maximum = [
-    [7, 5, 3],
-    [3, 2, 2],
-    [9, 0, 2],
-    [2, 2, 2],
-    [4, 3, 3]
-  ];
-  AppState.available = [3, 3, 2];
+const SAMPLE_DATASETS = [
+  {
+    name: "Sample 1 (Safe)",
+    totalResources: [10, 5, 7],
+    allocation: [
+      [0, 1, 0],
+      [2, 0, 0],
+      [3, 0, 2],
+      [2, 1, 1],
+      [0, 0, 2]
+    ],
+    maximum: [
+      [7, 5, 3],
+      [3, 2, 2],
+      [9, 0, 2],
+      [2, 2, 2],
+      [4, 3, 3]
+    ]
+  },
+  {
+    name: "Sample 2 (Safe)",
+    totalResources: [8, 8, 5],
+    allocation: [
+      [1, 1, 1],
+      [2, 1, 1],
+      [1, 2, 1],
+      [2, 0, 1]
+    ],
+    maximum: [
+      [3, 3, 2],
+      [4, 3, 2],
+      [2, 4, 2],
+      [3, 2, 2]
+    ]
+  },
+  {
+    name: "Sample 3 (Safe)",
+    totalResources: [14, 9, 11],
+    allocation: [
+      [1, 2, 1],
+      [2, 1, 2],
+      [1, 1, 1],
+      [2, 1, 1],
+      [1, 1, 2],
+      [2, 1, 1]
+    ],
+    maximum: [
+      [4, 4, 3],
+      [5, 3, 4],
+      [3, 2, 3],
+      [6, 3, 2],
+      [4, 3, 4],
+      [3, 2, 2]
+    ]
+  },
+  {
+    name: "Sample 4 (Unsafe)",
+    totalResources: [7, 7, 7],
+    allocation: [
+      [2, 1, 1],
+      [1, 2, 1],
+      [2, 1, 0],
+      [1, 0, 1]
+    ],
+    maximum: [
+      [6, 5, 6],
+      [5, 6, 6],
+      [6, 5, 5],
+      [5, 4, 6]
+    ]
+  },
+  {
+    name: "Sample 5 (Safe)",
+    totalResources: [11, 7, 8],
+    allocation: [
+      [1, 1, 1],
+      [2, 1, 1],
+      [1, 2, 2],
+      [2, 1, 1],
+      [1, 1, 1]
+    ],
+    maximum: [
+      [4, 2, 3],
+      [3, 2, 2],
+      [5, 3, 3],
+      [4, 2, 2],
+      [3, 2, 2]
+    ]
+  }
+];
+
+let currentSampleIndex = 0;
+
+function computeAvailableFromTotal(totalResources, allocation) {
+  return totalResources.map((total, j) => {
+    const allocatedSum = allocation.reduce((sum, row) => sum + row[j], 0);
+    return total - allocatedSum;
+  });
+}
+
+function loadSampleByIndex(index) {
+  const sample = SAMPLE_DATASETS[index % SAMPLE_DATASETS.length];
+  currentSampleIndex = index % SAMPLE_DATASETS.length;
+
+  AppState.numProcesses = sample.allocation.length;
+  AppState.numResources = sample.totalResources.length;
+  AppState.allocation = sample.allocation.map((row) => [...row]);
+  AppState.maximum = sample.maximum.map((row) => [...row]);
+  AppState.available = computeAvailableFromTotal(sample.totalResources, sample.allocation);
+
+  const selectEl = document.getElementById("sampleSelect");
+  if (selectEl) {
+    selectEl.value = String(currentSampleIndex);
+  }
+
   showAlert(null);
   resetSimulationState();
   renderAll();
+}
+
+function loadSampleData() {
+  const nextIndex = (currentSampleIndex + 1) % SAMPLE_DATASETS.length;
+  loadSampleByIndex(nextIndex);
 }
 
 function resetAllData() {
@@ -438,6 +540,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Top Masthead Actions
+  document.getElementById("sampleSelect").addEventListener("change", (e) => {
+    loadSampleByIndex(parseInt(e.target.value, 10) || 0);
+  });
   document.getElementById("loadSampleBtn").addEventListener("click", loadSampleData);
   document.getElementById("resetAllBtn").addEventListener("click", resetAllData);
   document.getElementById("quickRunBtn").addEventListener("click", () => {

@@ -71,7 +71,14 @@
           <h2 class="page-heading" id="pageHeading">System Overview</h2>
         </div>
         <div class="masthead-actions">
-          <button class="btn btn-outline" id="loadSampleBtn" title="Load classic textbook example">
+          <select id="sampleSelect" aria-label="Select Sample Dataset">
+            <option value="0">Sample 1 (Safe)</option>
+            <option value="1">Sample 2 (Safe)</option>
+            <option value="2">Sample 3 (Safe)</option>
+            <option value="3">Sample 4 (Unsafe)</option>
+            <option value="4">Sample 5 (Safe)</option>
+          </select>
+          <button class="btn btn-outline" id="loadSampleBtn" title="Cycle through sample datasets">
             Load Sample Data
           </button>
           <button class="btn btn-outline" id="resetAllBtn" title="Reset all matrices to zero">
