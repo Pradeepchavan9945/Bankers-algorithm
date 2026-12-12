@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banker's Algorithm Simulator — Editorial Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="editorial-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <span class="brand-kicker">OS LABS &bull; ISSUE 01</span>
+        <h1 class="brand-title">Banker's<br />Algorithm</h1>
+        <p class="brand-subtitle">Deadlock Avoidance Simulator</p>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="dashboard">
+          <span class="nav-num">01</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="configuration">
+          <span class="nav-num">02</span>
+          <span class="nav-label">Configuration</span>
+        </button>
+        <button class="nav-item" data-section="matrices">
+          <span class="nav-num">03</span>
+          <span class="nav-label">Matrices</span>
+        </button>
+        <button class="nav-item" data-section="simulation">
+          <span class="nav-num">04</span>
+          <span class="nav-label">Simulation</span>
+        </button>
+        <button class="nav-item" data-section="visualization">
+          <span class="nav-num">05</span>
+          <span class="nav-label">Visualization</span>
+        </button>
+        <button class="nav-item" data-section="request">
+          <span class="nav-num">06</span>
+          <span class="nav-label">Resource Request</span>
+        </button>
+        <button class="nav-item" data-section="learning">
+          <span class="nav-num">07</span>
+          <span class="nav-label">Learning Guide</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="server-pill" id="backendStatusPill">
+          <span class="status-dot"></span>
+          <span id="backendStatusText">Frontend Mode (Local)</span>
+        </div>
+        <p class="footer-note">In-memory simulation &bull; No database</p>
+      </div>
+    </aside>
+
+    <!-- Main Editorial Content Area -->
+    <main class="main-content">
+      <!-- Top Masthead -->
+      <header class="masthead">
+        <div class="masthead-left">
+          <span class="eyebrow">OPERATING SYSTEMS &mdash; DEADLOCK AVOIDANCE</span>
+          <h2 class="page-heading" id="pageHeading">System Overview</h2>
+        </div>
+        <div class="masthead-actions">
+          <button class="btn btn-outline" id="loadSampleBtn" title="Load classic textbook example">
+            Load Sample Data
+          </button>
+          <button class="btn btn-outline" id="resetAllBtn" title="Reset all matrices to zero">
+            Reset All
+          </button>
+          <button class="btn btn-primary" id="quickRunBtn">
+            Run Safety Check
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Validation / Alert Banner -->
+      <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+      <!-- SECTION A: DASHBOARD -->
+      <section id="section-dashboard" class="content-section active">
+        <div class="editorial-grid cols-4">
+          <article class="metric-card">
+            <span class="metric-label">Total Processes</span>
+            <strong class="metric-value" id="dashProcesses">5</strong>
+            <span class="metric-meta" id="dashProcessRange">P0 &ndash; P4</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Resource Types</span>
+            <strong class="metric-value" id="dashResources">3</strong>
+            <span class="metric-meta" id="dashResourceNames">A, B, C</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Available Vector</span>
+            <strong class="metric-value mono" id="dashAvailable">[3, 3, 2]</strong>
+            <span class="metric-meta">Current free instances</span>
+          </article>
+          <article class="metric-card status-card" id="dashStatusCard">
+            <span class="metric-label">System State</span>
+            <strong class="metric-value" id="dashStatus">Not Run</strong>
+            <span class="metric-meta" id="dashStatusMeta">Run simulation to verify</span>
+          </article>
+        </div>
+
+        <div class="editorial-grid cols-2 mt-lg">
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">LATEST RESULT</span>
+              <h3>Last Simulation Summary</h3>
+            </div>
+            <div id="lastSimulationBox" class="summary-box">
+              <p class="muted-text">
+                No simulation has been executed yet. Click <strong>Run Safety Check</strong> or navigate to the
+                <strong>Simulation</strong> tab to step through Banker's Algorithm.
+              </p>
+            </div>
+          </article>
+
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">QUICK WORKFLOW</span>
+              <h3>How to Use This Simulator</h3>
+            </div>
+            <ol class="editorial-list">
+              <li><strong>Configure:</strong> Set the number of processes and resource types in <em>Configuration</em>.</li>
+              <li><strong>Populate Matrices:</strong> Enter Allocation, Maximum, and Available values in <em>Matrices</em>.</li>
+              <li><strong>Simulate:</strong> Execute or step through the Safety Algorithm in <em>Simulation</em>.</li>
+              <li><strong>Test Requests:</strong> Submit dynamic resource requests in <em>Resource Request</em>.</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION B: PROCESS CONFIGURATION -->
+      <section id="section-configuration" class="content-section">
+        <div class="editorial-grid cols-2">
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">DIMENSIONS</span>
+              <h3>Processes &amp; Resources</h3>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="numProcessesInput">Number of Processes (1&ndash;10)</label>
+                <div class="input-row">
+                  <input type="number" id="numProcessesInput" min="1" max="10" value="5" />
+                  <button class="btn btn-outline" id="applyDimensionsBtn">Apply</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="numResourcesInput">Number of Resource Types (1&ndash;6)</label>
+                <div class="input-row">
+                  <input type="number" id="numResourcesInput" min="1" max="6" value="3" />
+                  <button class="btn btn-outline" id="addProcessBtn">+ Process</button>
+                  <button class="btn btn-outline" id="removeProcessBtn">&minus; Process</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Quick Resource Controls</label>
+                <div class="input-row">
+                  <button class="btn btn-outline" id="addResourceBtn">+ Resource Type</button>
+                  <button class="btn btn-outline" id="removeResourceBtn">&minus; Resource Type</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">IDENTIFIERS</span>
+              <h3>Generated Labels</h3>
+            </div>
+            <div class="labels-preview">
+              <div>
+                <h4>Processes</h4>
+                <div id="processLabelsList" class="tag-list"></div>
+              </div>
+              <div class="mt-md">
+                <h4>Resource Types</h4>
+                <div id="resourceLabelsList" class="tag-list"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION C: RESOURCE ALLOCATION MATRICES -->
+      <section id="section-matrices" class="content-section">
+        <article class="editorial-panel mb-lg">
+          <div class="panel-header">
+            <span class="panel-kicker">FREE INSTANCES</span>
+            <h3>Available Resources Vector</h3>
+          </div>
+          <div id="availableVectorContainer" class="vector-inputs"></div>
+        </article>
+
+        <div class="editorial-grid cols-3">
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">MATRIX 01</span>
+              <h3>Allocation Matrix</h3>
+            </div>
+            <div class="table-wrap" id="allocationTableWrap"></div>
+          </article>
+
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">MATRIX 02</span>
+              <h3>Maximum Matrix</h3>
+            </div>
+            <div class="table-wrap" id="maximumTableWrap"></div>
+          </article>
+
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">MATRIX 03 (AUTO)</span>
+              <h3>Need Matrix <span class="formula-tag">Max &minus; Alloc</span></h3>
+            </div>
+            <div class="table-wrap" id="needTableWrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION D: ALGORITHM SIMULATION -->
+      <section id="section-simulation" class="content-section">
+        <article class="editorial-panel mb-lg">
+          <div class="sim-controls">
+            <button class="btn btn-primary" id="execAlgoBtn">Execute Algorithm</button>
+            <button class="btn btn-outline" id="prevStepBtn" disabled>Previous Step</button>
+            <button class="btn btn-outline" id="nextStepBtn" disabled>Next Step</button>
+            <button class="btn btn-outline" id="autoPlayBtn" disabled>Auto Play</button>
+            <button class="btn btn-outline" id="resetSimBtn">Reset Simulation</button>
+          </div>
+        </article>
+
+        <div class="editorial-grid cols-2">
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">STEP INSPECTOR</span>
+              <h3>Current Execution State</h3>
+            </div>
+            <div id="stepInspector" class="step-inspector">
+              <p class="muted-text">Click <strong>Execute Algorithm</strong> to generate execution steps.</p>
+            </div>
+          </article>
+
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">EXECUTION LOG</span>
+              <h3>Step-by-Step Trace</h3>
+            </div>
+            <div id="simulationLog" class="sim-log">
+              <p class="muted-text">No steps recorded yet.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION E: GRAPHICAL VISUALIZATION -->
+      <section id="section-visualization" class="content-section">
+        <article class="editorial-panel mb-lg">
+          <div class="panel-header">
+            <span class="panel-kicker">EXECUTION SEQUENCE</span>
+            <h3>Safe Sequence &amp; State</h3>
+          </div>
+          <div id="sequenceBanner" class="sequence-banner">
+            <span class="muted-text">Run the simulation to visualize the process execution sequence.</span>
+          </div>
+        </article>
+
+        <div id="processCardsGrid" class="editorial-grid cols-3"></div>
+      </section>
+
+      <!-- SECTION F: RESOURCE REQUEST SIMULATOR -->
+      <section id="section-request" class="content-section">
+        <div class="editorial-grid cols-2">
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">DYNAMIC ALLOCATION</span>
+              <h3>Submit Resource Request</h3>
+            </div>
+            <form id="resourceRequestForm" class="form-grid">
+              <div class="form-group">
+                <label for="requestProcessSelect">Select Process</label>
+                <select id="requestProcessSelect"></select>
+              </div>
+              <div class="form-group">
+                <label>Requested Resources</label>
+                <div id="requestVectorInputs" class="vector-inputs"></div>
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">Check &amp; Simulate Request</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="editorial-panel">
+            <div class="panel-header">
+              <span class="panel-kicker">VERDICT</span>
+              <h3>Request Evaluation Result</h3>
+            </div>
+            <div id="requestResultBox" class="summary-box">
+              <p class="muted-text">
+                Select a process and enter the additional resource units requested. The simulator will verify:
+                (1) Request &le; Need, (2) Request &le; Available, and (3) whether the resulting state is SAFE.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION G: LEARNING SECTION -->
+      <section id="section-learning" class="content-section">
+        <div class="editorial-grid cols-2">
+          <article class="editorial-panel">
+            <span class="panel-kicker">CONCEPT 01</span>
+            <h3>What is Banker's Algorithm?</h3>
+            <p>
+              Developed by Edsger Dijkstra, Banker's Algorithm is a <strong>deadlock avoidance</strong> algorithm
+              used by operating systems. Before granting a resource request, the OS simulates the allocation
+              to ensure the system remains in a <em>safe state</em>.
+            </p>
+          </article>
+
+          <article class="editorial-panel">
+            <span class="panel-kicker">CONCEPT 02</span>
+            <h3>What is Deadlock?</h3>
+            <p>
+              A <strong>deadlock</strong> occurs when a set of processes are permanently blocked because each
+              process holds a resource and waits for another resource held by another process in the same set.
+            </p>
+          </article>
+
+          <article class="editorial-panel">
+            <span class="panel-kicker">CONCEPT 03</span>
+            <h3>Safe vs. Unsafe State</h3>
+            <p>
+              A state is <strong>Safe</strong> if there exists at least one execution sequence
+              <code>&lt;P1, P2, ..., Pn&gt;</code> where every process can obtain its maximum needed resources
+              and finish. An <strong>Unsafe</strong> state does not guarantee deadlock, but deadlock becomes possible.
+            </p>
+          </article>
+
+          <article class="editorial-panel">
+            <span class="panel-kicker">CONCEPT 04</span>
+            <h3>Key Data Structures</h3>
+            <ul class="editorial-list">
+              <li><strong>Allocation Matrix:</strong> Resources currently allocated to each process.</li>
+              <li><strong>Maximum Matrix:</strong> Maximum resources each process may ever request.</li>
+              <li><strong>Need Matrix:</strong> Remaining resources needed (<code>Need = Maximum &minus; Allocation</code>).</li>
+              <li><strong>Available Vector:</strong> Free instances of each resource currently available.</li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="editorial-panel mt-lg">
+          <span class="panel-kicker">WORKED EXAMPLE</span>
+          <h3>Step-by-Step Safety Algorithm</h3>
+          <ol class="editorial-list">
+            <li>Initialize <code>Work = Available</code> and <code>Finish[i] = false</code> for all processes.</li>
+            <li>Find an unfinished process <code>Pi</code> such that <code>Need[i] &le; Work</code>.</li>
+            <li>If found, assume <code>Pi</code> runs to completion and releases its resources: <code>Work = Work + Allocation[i]</code>, <code>Finish[i] = true</code>.</li>
+            <li>Repeat until all processes are finished (<strong>SAFE</strong>) or no eligible process remains (<strong>UNSAFE</strong>).</li>
+          </ol>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/simulation.js"></script>
+  <script src="js/visualization.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+
